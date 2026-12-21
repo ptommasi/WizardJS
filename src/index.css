@@ -510,6 +510,17 @@ canvas.decorationsOverviewRuler {
   min-height: var(--editor-line-height, 24px);
 }
 
+/* Compact rows aren't aligned with the editor, so separate them (no border in aligned mode: it would shift rows) */
+.output-compact .output-line {
+  height: auto; /* border-box: a fixed height would swallow the padding */
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.output-compact .output-line + .output-line {
+  border-top: 1px solid var(--theme-border);
+}
+
 .output-lno {
   width: 50px;
   min-width: 50px;

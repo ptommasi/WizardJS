@@ -40,6 +40,19 @@ function stringifyWithType(val: any): OutputItem {
 // Estado para acumular outputs en la misma línea
 const lineOutputs = new Map<string, Map<number, OutputItem[]>>();
 let lastResultLine = new Map<string, number>();
+let compactOutput = false;
+
+export function setCompactOutput(value: boolean) {
+  compactOutput = value;
+  // Redraw open panels, but leave ones showing an error or security message alone
+  for (const tabId of lineOutputs.keys()) {
+    const c = document.querySelector(
+      `[data-tab-id="${tabId}"].output-container`
+    ) as HTMLElement | null;
+    if (c && !c.querySelector(".output-error-container, .output-security-error"))
+      renderOutput(c, tabId);
+  }
+}
 
 export function appendOutput(tabId: string, type: string, args: any[]) {
   const c = document.querySelector(
@@ -134,11 +147,15 @@ function renderOutput(container: HTMLElement, tabId: string) {
   
   // Limpiar y re-renderizar
   container.innerHTML = "";
-  
-  // Obtener la línea máxima
+  container.classList.toggle("output-compact", compactOutput);
+
+  // Compact: only lines that printed something; otherwise one row per line up to the last
   const maxLine = outputs.size > 0 ? Math.max(...outputs.keys()) : 0;
-  
-  for (let i = 1; i <= maxLine; i++) {
+  const lines = compactOutput
+    ? [...outputs.keys()].sort((a, b) => a - b)
+    : Array.from({ length: maxLine }, (_, k) => k + 1);
+
+  for (const i of lines) {
     const row = document.createElement("div");
     row.className = "output-line";
     
